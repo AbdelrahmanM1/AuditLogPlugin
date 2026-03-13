@@ -1,0 +1,18 @@
+# AuditLog Configuration
+
+discord:
+  # Paste your Discord webhook URL here
+  webhook-url: ""
+
+log:
+  # Toggle which actions to log
+  ban: true
+  kick: true
+  mute: true
+  gamemode: true
+  teleport: false
+  give-item: true
+
+query:
+  # Default number of results shown by /auditlog
+  default-limit: 10

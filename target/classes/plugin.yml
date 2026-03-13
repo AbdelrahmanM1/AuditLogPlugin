@@ -1,0 +1,16 @@
+name: AuditLog
+version: '1.0-SNAPSHOT'
+main: me.abdoabk.auditLog.AuditLog
+api-version: '1.13'
+authors: [ 3bdoabk ]
+
+commands:
+  auditlog:
+    description: Query the staff action audit log
+    usage: /auditlog [target <name>] [staff <name>] [action <type>] [limit <n>]
+    permission: auditlog.view
+
+permissions:
+  auditlog.view:
+    description: Allows viewing the audit log
+    default: op
