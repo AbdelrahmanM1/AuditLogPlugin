@@ -108,8 +108,8 @@ Embeds include staff name, target name, detail, before/after state, and timestam
 ## Building
 
 ```bash
-git clone https://github.com/3bdoabk/AuditLog
-cd AuditLog
+git clone https://github.com/AbdelrahmanM1/AuditLogPlugin
+cd AuditLogPlugin
 mvn clean package
 ```
 
