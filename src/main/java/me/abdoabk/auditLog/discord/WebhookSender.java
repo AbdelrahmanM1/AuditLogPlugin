@@ -48,9 +48,32 @@ public class WebhookSender {
     private String buildPayload(AuditEntry entry) {
         String before = entry.getBeforeState() != null ? entry.getBeforeState() : "N/A";
         String after  = entry.getAfterState()  != null ? entry.getAfterState()  : "N/A";
-        String detail = entry.getDetail()       != null ? entry.getDetail()      : "N/A";
-        int color = entry.getAction().getDiscordColor();
-        String iso = Instant.ofEpochSecond(entry.getTimestamp()).toString();
+        String detail = entry.getDetail()      != null ? entry.getDetail()       : "N/A";
+        int color     = entry.getAction().getDiscordColor();
+        String iso    = Instant.ofEpochSecond(entry.getTimestamp()).toString();
+
+        // Chat entries: show message prominently, skip useless before/after fields
+        if (entry.getAction() == AuditEntry.ActionType.CHAT) {
+            return """
+                {
+                  "embeds": [{
+                    "title": "💬 CHAT",
+                    "color": %d,
+                    "fields": [
+                      { "name": "Player", "value": "`%s`", "inline": true },
+                      { "name": "Message", "value": "%s", "inline": false }
+                    ],
+                    "footer": { "text": "AuditLog by 3bdoabk" },
+                    "timestamp": "%s"
+                  }]
+                }
+                """.formatted(
+                    color,
+                    escape(entry.getStaffName()),
+                    escape(detail),
+                    iso
+            );
+        }
 
         return """
             {
