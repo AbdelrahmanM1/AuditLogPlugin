@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerKickEvent;
@@ -25,15 +26,25 @@ public class StaffActionListener implements Listener {
     private final AuditLog plugin;
     private final WebhookSender webhook;
 
-    // target UUID → [staffName, staffUUID]
-    // Populated just before PlayerGameModeChangeEvent fires, by any command handler
-    // If nothing is in the map when the event fires, the player changed their own
-    // gamemode (F3+F4 or /gamemode self) — so we log them as the staff
     private final Map<UUID, String[]> pendingGmChange = new HashMap<>();
 
     public StaffActionListener(AuditLog plugin) {
         this.plugin  = plugin;
         this.webhook = new WebhookSender(plugin);
+    }
+
+    // ── Chat ──────────────────────────────────────────────────────────────────
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onChat(AsyncPlayerChatEvent event) {
+        if (!plugin.getConfig().getBoolean("log.chat", false)) return;
+
+        Player player = event.getPlayer();
+        plugin.getServer().getScheduler().runTask(plugin, () ->
+                log(player.getName(), player.getUniqueId().toString(),
+                        "chat", "00000000-0000-0000-0000-000000000000",
+                        ActionType.CHAT, event.getMessage(),
+                        null, null)
+        );
     }
 
     // ── Gamemode change ───────────────────────────────────────────────────────
@@ -45,8 +56,6 @@ public class StaffActionListener implements Listener {
         GameMode before = target.getGameMode();
         GameMode after  = event.getNewGameMode();
 
-        // If a command pre-handler stored staff info, use it.
-        // Otherwise the player changed their own gamemode (F3+F4, /gm self, etc.)
         String[] pending  = pendingGmChange.remove(target.getUniqueId());
         String staffName  = pending != null ? pending[0] : target.getName();
         String staffUUID  = pending != null ? pending[1] : target.getUniqueId().toString();
@@ -64,7 +73,6 @@ public class StaffActionListener implements Listener {
         String lower  = raw.toLowerCase();
         String[] parts = raw.split("\\s+");
 
-        // /gamemode <mode> <otherPlayer> — tag staff so onGamemodeChange picks it up
         if (isGamemodeAlias(lower) && parts.length >= 3) {
             Player staff  = event.getPlayer();
             Player target = plugin.getServer().getPlayer(parts[2]);
@@ -77,7 +85,6 @@ public class StaffActionListener implements Listener {
             return;
         }
 
-        // /ban <target> [reason]
         if (lower.startsWith("/ban ") && parts.length >= 2) {
             Player staff      = event.getPlayer();
             String targetName = parts[1];
@@ -94,7 +101,6 @@ public class StaffActionListener implements Listener {
             return;
         }
 
-        // /op /deop
         if ((lower.startsWith("/op ") || lower.startsWith("/deop ")) && parts.length >= 2) {
             boolean isOp      = lower.startsWith("/op ");
             Player staff      = event.getPlayer();
@@ -143,6 +149,7 @@ public class StaffActionListener implements Listener {
         }
     }
 
+    // ── Kick ─────────────────────────────────────────────────────────────────
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKick(PlayerKickEvent event) {
         Player target  = event.getPlayer();
@@ -157,6 +164,7 @@ public class StaffActionListener implements Listener {
                 null, null);
     }
 
+    // ── Teleport ──────────────────────────────────────────────────────────────
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
         if (!plugin.getConfig().getBoolean("log.teleport", false)) return;
