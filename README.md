@@ -1,6 +1,6 @@
 # AuditLog
 
-A lightweight Minecraft staff action logger for Paper/Spigot servers. Every staff action — bans, kicks, gamemode changes, op/deop — is saved to a local H2 database and sent to a Discord channel as a rich embed in real time.
+A lightweight Minecraft staff action logger for Paper/Spigot servers. Every staff action — bans, kicks, gamemode changes, op/deop and logs chat as well — is saved to a local H2 database and sent to a Discord channel as a rich embed in real time.
 
 Made by **3bdoabk**
 
@@ -9,6 +9,7 @@ Made by **3bdoabk**
 ## Features
 
 - Logs ban, kick, gamemode change, op, and deop actions
+- **NEW** added a chat logging but it turned off in config (you can turn on in `config.yml`) 
 - Detects gamemode changes from F3+F4, `/gamemode`, and console
 - Correctly identifies the staff member who performed each action
 - Skips duplicate kick entries when a ban is the cause
@@ -49,6 +50,7 @@ log:
   mute: true
   gamemode: true
   teleport: false   # disabled by default — noisy on most servers
+  chat: false
 
 query:
   default-limit: 10
@@ -82,6 +84,7 @@ Flags can be combined:
 | `OP` | `/op <player>` from player or console |
 | `DEOP` | `/deop <player>` from player or console |
 | `TP` | Command-based teleport (disabled by default) |
+| `CHAT` | It logs every Staff who typed in chat (regular or staff) | 
 
 ---
 
@@ -97,7 +100,7 @@ Flags can be combined:
 
 Each action sends a color-coded embed:
 
-- 🟢 Green — low severity (gamemode, teleport)
+- 🟢 Green — low severity (gamemode, teleport, CHAT)
 - 🟠 Orange — medium severity (kick, mute, op, deop)
 - 🔴 Red — high severity (ban)
 
