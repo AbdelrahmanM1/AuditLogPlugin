@@ -9,13 +9,13 @@ public class AuditEntry {
     private final String targetName;
     private final String targetUUID;
     private final ActionType action;
-    private final String detail;       // e.g. "reason: griefing" or "item: diamond x64"
-    private final String beforeState;  // snapshot before action
-    private final String afterState;   // snapshot after action
+    private final String detail;
+    private final String beforeState;
+    private final String afterState;
     private final long timestamp;
 
     public enum ActionType {
-        BAN, KICK, MUTE, UNMUTE, GIVE_ITEM, GAMEMODE_CHANGE, TP, OP, DEOP, OTHER;
+        BAN, KICK, MUTE, UNMUTE, GIVE_ITEM, GAMEMODE_CHANGE, TP, OP, DEOP, CHAT, OTHER;
 
         public int getSeverity() {
             return switch (this) {
@@ -25,12 +25,11 @@ public class AuditEntry {
             };
         }
 
-        // Severity: 1=green, 2=orange, 3=red — used for Discord embed color
         public int getDiscordColor() {
             return switch (getSeverity()) {
-                case 3 -> 0xE74C3C;  // red
-                case 2 -> 0xE67E22;  // orange
-                default -> 0x2ECC71; // green
+                case 3 -> 0xE74C3C;
+                case 2 -> 0xE67E22;
+                default -> 0x2ECC71;
             };
         }
     }
@@ -50,7 +49,6 @@ public class AuditEntry {
         this.timestamp   = Instant.now().getEpochSecond();
     }
 
-    
     public String getStaffName()   { return staffName; }
     public String getStaffUUID()   { return staffUUID; }
     public String getTargetName()  { return targetName; }
